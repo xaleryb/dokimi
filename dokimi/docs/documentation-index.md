@@ -95,6 +95,7 @@ The [feature tree](features/README.md) links to the illustrated feature cards, g
 - [tool-preference.md](tool-preference.md) — two equal tools per request: how
   much a name, wording or list position moves a model's choice
   (`cli.py tools preference`).
+- [harbor-scored.md](harbor-scored.md) — the paid half of the external catalog smoke test: when it runs, what it costs, its settings.
 - [coding-harnesses.md](coding-harnesses.md) — run executable coding tasks
   through Codex, Claude Code, or terminal-bench/Harbor harnesses and compare
   verifier pass rate against a baseline.
