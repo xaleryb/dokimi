@@ -11,6 +11,7 @@ import sys
 from pathlib import Path
 
 from dokimi import cli_flags
+from dokimi.cli_types import positive_usd
 from dokimi.commands.explore import list_localization_tasks
 from dokimi.exit_codes import EXIT_FAILURE
 from dokimi.files import InputError
@@ -374,6 +375,7 @@ def _run_task_matrix(args: argparse.Namespace, result: dict) -> None:
         dry_run=args.dry_run,
         repeats=args.repeats,
         network=tuple(args.network),
+        max_usd_per_cell=args.max_usd_per_cell,
     )
     try:
         runner.validate_harnesses()
@@ -474,6 +476,9 @@ def register(sub, positive_int, eval_sub) -> None:
     run_p.add_argument("--baseline-harness", default=None, dest="baseline_harness",
                        help="Harness the others are compared against (added first if absent from --harness)")
     run_p.add_argument("--model", default=None, help="Model ref passed to the harness")
+    cli_flags.add(run_p, "spend", "--max-usd-per-cell", type=positive_usd, default=None, dest="max_usd_per_cell",
+                  metavar="X", help="USD cap on each docker-claude* solve (claude --max-budget-usd); "
+                  "refused with a harness it cannot cap")
     run_p.add_argument("--tasks-root", default=None, help=_TASKS_ROOT_HELP)
     run_p.add_argument(
         "--swe-bench", default=None, dest="swe_bench", metavar="FILE",

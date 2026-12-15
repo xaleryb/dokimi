@@ -342,7 +342,11 @@ latency, turns):
   is counted as errored, not as a miss (see below). A solve that ran out of
   time is a miss: it carries `metrics.solver_timeout`, and stays in the
   comparison unless it also carries `solver_error` (a skill arm whose plugin
-  did not load).
+  did not load). `--max-usd-per-cell X` passes `--max-budget-usd X` to each
+  solve of every `docker-claude*` arm; Claude Code stops after the call that
+  crosses it, so a solve can overshoot X by one call. Such a solve is a miss
+  with `metrics.terminal_reason: budget_exhausted`. `tasks run` refuses the
+  flag with a model-backed harness it cannot cap (`claude-code`, `codex`, ...).
 - `docker-claude-skill:<skill-path>` — `docker-claude` with the skill installed
   the way Claude Code installs one. This is the **with-skill treatment arm**;
   compare it against `docker-claude` (without-skill) as the baseline. See

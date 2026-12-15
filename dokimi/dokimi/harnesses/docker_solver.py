@@ -131,6 +131,7 @@ class DockerSolverHarness:
     env: dict[str, str] = field(default_factory=dict)
     agent_location: str = "container"
     network: tuple[str, ...] = ()  # --network [PHASE=]MODE overrides (see :mod:`.network_policy`)
+    max_budget_usd: Optional[float] = None  # claude mode: --max-budget-usd of each solve
     runner: process.Runner = field(default=process.run, compare=False, repr=False)
     skill_notice: bool = True
     on_solver_state: Callable[[bool], None] = field(default=lambda _started: None, compare=False, repr=False)
@@ -610,6 +611,7 @@ class DockerSolverHarness:
         (output_dir / "prompt.txt").write_text(prompt, encoding="utf-8", errors="replace")
         args = ["-p", prompt, "--output-format", "stream-json", "--verbose", *solver_cli_flags()]
         args += ["--plugin-dir", plugin_dir] if plugin_dir else []
+        args += ["--max-budget-usd", f"{self.max_budget_usd:g}"] if self.max_budget_usd is not None else []
         return args + (["--model", model] if model else [])
 
     def _solve_probe(self, task: TaskSpec, container: str, output_dir: Path, log,

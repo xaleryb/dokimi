@@ -27,7 +27,7 @@ from dokimi.digest import key_bytes
 from .docker_solver import DockerSolverHarness
 from .models import DockerAddressPoolExhausted, HarnessResult, OperationRecord, TaskRunResult
 from .network_policy import parse_override
-from .registry import create_harness, find_with_skill_arm
+from .registry import create_harness, find_with_skill_arm, is_model_free
 from .tasks import TaskSpec
 
 
@@ -49,6 +49,7 @@ class TaskSuiteRunner:
     dry_run: bool = False
     repeats: int = 1
     network: tuple[str, ...] = ()  # --network [PHASE=]MODE overrides, docker-* harnesses only
+    max_usd_per_cell: float | None = None  # --max-budget-usd of each docker-claude* solve
     # Starts the processes of every harness except the `docker-*` ones (docker_solver spawns its own).
     runner: process.Runner = field(default=process.run, repr=False)
     # Called with each results[] row once its cell ends, so a caller keeps the verdicts of a sweep that stops.
@@ -65,11 +66,17 @@ class TaskSuiteRunner:
             harness = self._create(harness_id)
             if self.network and not isinstance(harness, DockerSolverHarness):
                 raise ValueError(f"--network applies to docker-* harnesses only, not {harness_id}")
+            if (self.max_usd_per_cell is not None and not is_model_free(harness_id)
+                    and not (isinstance(harness, DockerSolverHarness) and harness.mode == "claude")):
+                raise ValueError(f"--max-usd-per-cell caps docker-claude* harnesses only; {harness_id} "
+                                 "would run uncapped")
 
     def _create(self, harness_id: str) -> Any:
         harness = create_harness(harness_id, command_template=self.command_template, runner=self.runner)
         if self.network and isinstance(harness, DockerSolverHarness):
             harness = replace(harness, network=tuple(self.network))
+        if self.max_usd_per_cell is not None and isinstance(harness, DockerSolverHarness) and harness.mode == "claude":
+            harness = replace(harness, max_budget_usd=self.max_usd_per_cell)
         return harness
 
     def run(self) -> dict[str, Any]:
