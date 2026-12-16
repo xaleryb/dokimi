@@ -49,7 +49,7 @@ class TaskSuiteRunner:
     dry_run: bool = False
     repeats: int = 1
     network: tuple[str, ...] = ()  # --network [PHASE=]MODE overrides, docker-* harnesses only
-    max_usd_per_cell: float | None = None  # --max-budget-usd of each docker-claude* solve
+    max_usd_per_cell: float | None = None  # --max-budget-usd of each docker-claude* solve (proto: PR path)
     # Starts the processes of every harness except the `docker-*` ones (docker_solver spawns its own).
     runner: process.Runner = field(default=process.run, repr=False)
     # Called with each results[] row once its cell ends, so a caller keeps the verdicts of a sweep that stops.
